@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Hard - Decision Making App</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: white;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .main-title {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(45deg, #facc15, #f97316);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .quote-box {
+            font-size: clamp(1.25rem, 4vw, 1.5rem);
+            font-style: italic;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+            background: rgba(250, 204, 21, 0.1);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            border-left: 4px solid #facc15;
+            max-width: 50rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            font-size: 1.125rem;
+            max-width: 32rem;
+            margin: 0 auto;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .category-card {
+            padding: 1.5rem;
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 0.75rem;
+            border: 1px solid #475569;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .category-card:hover {
+            border-color: rgba(250, 204, 21, 0.5);
+            transform: scale(1.02);
+        }
+
+        .category-icon {
+            width: 3rem;
+            height: 3rem;
+            background: rgba(250, 204, 21, 0.1);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+
+        .category-card:hover .category-icon {
+            background: rgba(250, 204, 21, 0.2);
+        }
+
+        .category-content {
+            flex: 1;
+        }
+
+        .category-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .category-explore {
+            color: #facc15;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .choice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .choice-card {
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid #475569;
+            background: rgba(30, 41, 59, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .choice-card:hover {
+            border-color: #64748b;
+        }
+
+        .choice-card.selected {
+            border-color: #facc15;
+            background: rgba(250, 204, 21, 0.1);
+        }
+
+        .choice-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .hardships-label {
+            color: #fca5a5;
+            font-weight: 500;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+        }
+
+        .hardships-list {
+            list-style: none;
+            space-y: 0.5rem;
+        }
+
+        .hardship-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            color: #d1d5db;
+            font-size: 0.875rem;
+        }
+
+        .hardship-bullet {
+            width: 0.375rem;
+            height: 0.375rem;
+            background: #f87171;
+            border-radius: 50%;
+            margin-top: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .selected-badge {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: rgba(250, 204, 21, 0.1);
+            border-radius: 0.5rem;
+            border: 1px solid rgba(250, 204, 21, 0.3);
+        }
+
+        .selected-text {
+            color: #fcd34d;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .progress-summary {
+            margin-top: 3rem;
+            padding: 1.5rem;
+            background: rgba(34, 197, 94, 0.2);
+            border-radius: 0.75rem;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .progress-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .progress-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #4ade80;
+        }
+
+        .progress-description {
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .progress-choices {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .progress-choice {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .progress-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            background: #4ade80;
+            border-radius: 50%;
+        }
+
+        .progress-category {
+            font-weight: 500;
+        }
+
+        .progress-selection {
+            color: #86efac;
+        }
+
+        .back-button {
+            padding: 0.5rem;
+            background: #1e293b;
+            border-radius: 0.5rem;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .back-button:hover {
+            background: #334155;
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .detail-title {
+            font-size: 1.875rem;
+            font-weight: bold;
+        }
+
+        .detail-description {
+            color: #d1d5db;
+            font-size: 1.125rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .continue-button {
+            display: block;
+            margin: 2rem auto 0;
+            padding: 0.75rem 1.5rem;
+            background: #facc15;
+            color: black;
+            font-weight: 600;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .continue-button:hover {
+            background: #fde047;
+        }
+
+        .footer-quote {
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        .footer-quote p {
+            color: #9ca3af;
+            font-style: italic;
+            margin-bottom: 3rem;
+        }
+
+        .company-branding {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #475569;
+            text-align: center;
+        }
+
+        .company-name {
+            color: #facc15;
+            font-weight: bold;
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+        }
+
+        .company-links {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            color: #d1d5db;
+        }
+
+        @media (min-width: 640px) {
+            .company-links {
+                flex-direction: row;
+                justify-content: center;
+                gap: 1.5rem;
+            }
+        }
+
+        .company-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #d1d5db;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .company-link:hover {
+            color: #facc15;
+        }
+
+        .company-tagline {
+            color: #9ca3af;
+            font-style: italic;
+            font-size: 0.875rem;
+            max-width: 24rem;
+            margin: 0 auto;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .icon {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        .language-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #475569;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+
+        .language-toggle:hover {
+            background: rgba(250, 204, 21, 0.2);
+            border-color: #facc15;
+        }
+
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .rtl .category-card {
+            text-align: right;
+        }
+
+        .rtl .choice-card {
+            text-align: right;
+        }
+
+        .rtl .hardship-item {
+            flex-direction: row-reverse;
+        }
+
+        .rtl .progress-choice {
+            flex-direction: row-reverse;
+        }
+
+        .rtl .detail-header {
+            flex-direction: row-reverse;
+        }
+
+        .rtl .company-links {
+            direction: ltr;
+        }
+
+        .rtl .category-explore {
+            flex-direction: row-reverse;
+        }
+
+        .arabic-font {
+            font-family: 'Noto Sans Arabic', 'Arabic UI Text', 'Geeza Pro', 'Baghdad', 'Al Bayan', 'Tahoma', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Toggle -->
+    <button class="language-toggle" id="languageToggle">
+        العربية
+    </button>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="main-title">Choose Your Hard</h1>
+            <blockquote class="quote-box">
+                "If you don't choose your hard, your hard will choose you."
+            </blockquote>
+            <p class="subtitle">
+                Every path in life has its challenges. The power lies in consciously choosing which difficulties you're willing to face.
+            </p>
+        </div>
+
+        <!-- Category Overview -->
+        <div id="categoryOverview">
+            <h2 class="section-title">Select a Life Area to Explore</h2>
+            <div class="category-grid" id="categoryGrid">
+                <!-- Categories will be populated by JavaScript -->
+            </div>
+
+            <!-- Progress Summary -->
+            <div id="progressSummary" class="progress-summary hidden">
+                <div class="progress-header">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-5v.01M12 7l-6 2"></path>
+                    </svg>
+                    <h3 class="progress-title">Your Conscious Choices</h3>
+                </div>
+                <p class="progress-description" id="progressDescription"></p>
+                <div class="progress-choices" id="progressChoices"></div>
+            </div>
+        </div>
+
+        <!-- Category Detail View -->
+        <div id="categoryDetail" class="hidden">
+            <div class="detail-header">
+                <button class="back-button" id="backButton">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <div id="detailHeaderContent">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <p class="detail-description">
+                Both paths have challenges. Which "hard" aligns better with your values and goals?
+            </p>
+
+            <div class="choice-grid" id="choiceGrid">
+                <!-- Choices will be populated by JavaScript -->
+            </div>
+
+            <button class="continue-button" id="continueButton">Continue Making Choices</button>
+        </div>
+
+        <!-- Footer Quote -->
+        <div class="footer-quote">
+            <p>"The only way to make sense out of change is to plunge into it, move with it, and join the dance." - Alan Watts</p>
+        </div>
+
+        <!-- Company Branding -->
+        <div class="company-branding">
+            <div class="company-name">Built by Victory Hour Multimedia Inc.</div>
+            <div class="company-links">
+                <a href="https://www.victoryhourmedia.com" target="_blank" rel="noopener noreferrer" class="company-link">
+                    <span>🌐</span>
+                    <span>www.victoryhourmedia.com</span>
+                </a>
+                <a href="mailto:info@victoryhourmedia.com" class="company-link">
+                    <span>✉️</span>
+                    <span>info@victoryhourmedia.com</span>
+                </a>
+            </div>
+            <p class="company-tagline">
+                <strong>We build brands that lead.</strong> From strategy to design to digital presence—your growth is our mission.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let currentCategory = null;
+        let selectedChoices = {};
+        let currentLanguage = 'en';
+
+        // Language Content
+        const content = {
+            en: {
+                mainTitle: "Choose Your Hard",
+                quote: "If you don't choose your hard, your hard will choose you.",
+                subtitle: "Every path in life has its challenges. The power lies in consciously choosing which difficulties you're willing to face.",
+                sectionTitle: "Select a Life Area to Explore",
+                exploreChoices: "Explore choices",
+                detailDescription: "Both paths have challenges. Which \"hard\" aligns better with your values and goals?",
+                hardPartsLabel: "The Hard Parts:",
+                selectedText: "✓ You've chosen this path",
+                continueButton: "Continue Making Choices",
+                progressTitle: "Your Conscious Choices",
+                progressDescription: (count, total) => `You've made ${count} conscious choice${count !== 1 ? 's' : ''} out of ${total} life areas.`,
+                footerQuote: "\"The only way to make sense out of change is to plunge into it, move with it, and join the dance.\" - Alan Watts",
+                companyName: "Built by Victory Hour Multimedia Inc.",
+                companyTagline: "<strong>We build brands that lead.</strong> From strategy to design to digital presence—your growth is our mission.",
+                languageToggle: "العربية"
+            },
+            ar: {
+                mainTitle: "اختر صعوبتك",
+                quote: "إن لم تختر صعوبتك، فستختارك الصعوبة.",
+                subtitle: "كل طريق في الحياة له تحدياته. القوة تكمن في اختيار الصعوبات التي نحن مستعدون لمواجهتها بوعي.",
+                sectionTitle: "اختر مجال حياة لاستكشافه",
+                exploreChoices: "استكشف الخيارات",
+                detailDescription: "كلا المسارين له تحديات. أي \"صعوبة\" تتماشى بشكل أفضل مع قيمك وأهدافك؟",
+                hardPartsLabel: "الجوانب الصعبة:",
+                selectedText: "✓ لقد اخترت هذا المسار",
+                continueButton: "واصل اتخاذ الخيارات",
+                progressTitle: "خياراتك الواعية",
+                progressDescription: (count, total) => `لقد اتخذت ${count} خيار واعي من أصل ${total} مجالات حياة.`,
+                footerQuote: "\"الطريقة الوحيدة لفهم التغيير هي الانغماس فيه والتحرك معه والانضمام إلى الرقصة.\" - آلان واتس",
+                companyName: "من تطوير شركة فيكتوري آور مالتيميديا",
+                companyTagline: "<strong>نبني علامات تجارية تقود.</strong> من الاستراتيجية إلى التصميم إلى الحضور الرقمي—نموك هو مهمتنا.",
+                languageToggle: "English"
+            }
+        };
+
+        // Categories Data with Arabic translations
+        const categories = [
+            {
+                id: 'wealth',
+                title: {
+                    en: 'Financial Life',
+                    ar: 'الحياة المالية'
+                },
+                icon: '💰',
+                choices: [
+                    {
+                        option: {
+                            en: 'Being Poor',
+                            ar: 'العيش في الفقر'
+                        },
+                        hardships: {
+                            en: ['Financial stress', 'Limited opportunities', 'Constant worry about money', 'Difficulty affording necessities'],
+                            ar: ['الضغط المالي المستمر', 'محدودية الفرص', 'القلق الدائم بشأن المال', 'صعوبة تحمل تكاليف الضروريات']
+                        }
+                    },
+                    {
+                        option: {
+                            en: 'Building Wealth',
+                            ar: 'بناء الثروة'
+                        },
+                        hardships: {
+                            en: ['Long hours working', 'Delayed gratification', 'Investment risks', 'Lifestyle sacrifices'],
+                            ar: ['ساعات عمل طويلة', 'تأجيل الإشباع الفوري', 'مخاطر الاستثمار', 'تضحيات في نمط الحياة']
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'health',
+                title: {
+                    en: 'Physical Health',
+                    ar: 'الصحة الجسدية'
+                },
+                icon: '💪',
+                choices: [
+                    {
+                        option: {
+                            en: 'Being Unfit',
+                            ar: 'ضعف اللياقة البدنية'
+                        },
+                        hardships: {
+                            en: ['Low energy levels', 'Health complications', 'Poor self-image', 'Limited physical activities'],
+                            ar: ['انخفاض مستويات الطاقة', 'مضاعفات صحية', 'صورة ذاتية سيئة', 'محدودية الأنشطة البدنية']
+                        }
+                    },
+                    {
+                        option: {
+                            en: 'Staying Fit',
+                            ar: 'المحافظة على اللياقة'
+                        },
+                        hardships: {
+                            en: ['Daily discipline required', 'Time commitment', 'Dietary restrictions', 'Physical discomfort during workouts'],
+                            ar: ['انضباط يومي مطلوب', 'التزام وقتي', 'قيود غذائية', 'عدم راحة جسدية أثناء التمرين']
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'relationships',
+                title: {
+                    en: 'Relationships',
+                    ar: 'العلاقات الإنسانية'
+                },
+                icon: '❤️',
+                choices: [
+                    {
+                        option: {
+                            en: 'Being Single',
+                            ar: 'العزوبية'
+                        },
+                        hardships: {
+                            en: ['Loneliness at times', 'Making all decisions alone', 'Social pressure', 'No built-in support system'],
+                            ar: ['الوحدة أحياناً', 'اتخاذ جميع القرارات وحيداً', 'الضغط الاجتماعي', 'عدم وجود نظام دعم مدمج']
+                        }
+                    },
+                    {
+                        option: {
+                            en: 'Being in a Relationship',
+                            ar: 'العيش في علاقة'
+                        },
+                        hardships: {
+                            en: ['Compromise required', 'Less personal freedom', 'Emotional vulnerability', 'Conflict resolution needed'],
+                            ar: ['الحاجة للتنازل والتفاهم', 'حرية شخصية أقل', 'التعرض العاطفي', 'الحاجة لحل النزاعات']
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'career',
+                title: {
+                    en: 'Career Path',
+                    ar: 'المسار المهني'
+                },
+                icon: '💼',
+                choices: [
+                    {
+                        option: {
+                            en: 'Playing It Safe',
+                            ar: 'اختيار الأمان'
+                        },
+                        hardships: {
+                            en: ['Limited growth potential', 'Potential regret', 'Boredom or stagnation', 'Lower income ceiling'],
+                            ar: ['إمكانيات نمو محدودة', 'احتمالية الندم', 'الملل أو الركود', 'سقف دخل منخفض']
+                        }
+                    },
+                    {
+                        option: {
+                            en: 'Taking Risks',
+                            ar: 'المغامرة والمخاطرة'
+                        },
+                        hardships: {
+                            en: ['Uncertainty and stress', 'Potential failure', 'Financial instability', 'Steep learning curves'],
+                            ar: ['عدم اليقين والتوتر', 'احتمالية الفشل', 'عدم الاستقرار المالي', 'منحنيات تعلم صعبة']
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'education',
+                title: {
+                    en: 'Learning & Growth',
+                    ar: 'التعلم والنمو'
+                },
+                icon: '📚',
+                choices: [
+                    {
+                        option: {
+                            en: 'Staying Comfortable',
+                            ar: 'البقاء في منطقة الراحة'
+                        },
+                        hardships: {
+                            en: ['Skills become outdated', 'Missed opportunities', 'Intellectual stagnation', 'Regret over unused potential'],
+                            ar: ['تقادم المهارات', 'فوات الفرص', 'الركود الفكري', 'الندم على الإمكانات غير المستغلة']
+                        }
+                    },
+                    {
+                        option: {
+                            en: 'Continuous Learning',
+                            ar: 'التعلم المستمر'
+                        },
+                        hardships: {
+                            en: ['Time and effort required', 'Initial confusion and frustration', 'Cost of education', 'Stepping out of comfort zone'],
+                            ar: ['وقت وجهد مطلوبان', 'ارتباك وإحباط أولي', 'تكلفة التعليم', 'الخروج من منطقة الراحة']
+                        }
+                    }
+                ]
+            }
+        ];
+
+        // DOM Elements
+        const categoryOverview = document.getElementById('categoryOverview');
+        const categoryDetail = document.getElementById('categoryDetail');
+        const categoryGrid = document.getElementById('categoryGrid');
+        const choiceGrid = document.getElementById('choiceGrid');
+        const backButton = document.getElementById('backButton');
+        const continueButton = document.getElementById('continueButton');
+        const progressSummary = document.getElementById('progressSummary');
+        const progressDescription = document.getElementById('progressDescription');
+        const progressChoices = document.getElementById('progressChoices');
+        const detailHeaderContent = document.getElementById('detailHeaderContent');
+        const languageToggle = document.getElementById('languageToggle');
+
+        // Language Functions
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'en' ? 'ar' : 'en';
+            updateLanguage();
+            renderAll();
+        }
+
+        function updateLanguage() {
+            const body = document.body;
+            const container = document.querySelector('.container');
+            
+            if (currentLanguage === 'ar') {
+                body.classList.add('rtl', 'arabic-font');
+                body.style.fontFamily = "'Noto Sans Arabic', 'Arabic UI Text', 'Geeza Pro', 'Baghdad', 'Al Bayan', 'Tahoma', sans-serif";
+            } else {
+                body.classList.remove('rtl', 'arabic-font');
+                body.style.fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+            }
+            
+            languageToggle.textContent = content[currentLanguage].languageToggle;
+        }
+
+        function renderAll() {
+            renderStaticContent();
+            renderCategories();
+            if (currentCategory) {
+                renderChoices();
+            }
+            updateProgressSummary();
+        }
+
+        function renderStaticContent() {
+            const c = content[currentLanguage];
+            
+            // Update main title
+            document.querySelector('.main-title').textContent = c.mainTitle;
+            
+            // Update quote
+            document.querySelector('.quote-box').innerHTML = `"${c.quote}"`;
+            
+            // Update subtitle
+            document.querySelector('.subtitle').textContent = c.subtitle;
+            
+            // Update section title
+            document.querySelector('.section-title').textContent = c.sectionTitle;
+            
+            // Update detail description
+            document.querySelector('.detail-description').textContent = c.detailDescription;
+            
+            // Update continue button
+            document.getElementById('continueButton').textContent = c.continueButton;
+            
+            // Update footer quote
+            document.querySelector('.footer-quote p').innerHTML = c.footerQuote;
+            
+            // Update company branding
+            document.querySelector('.company-name').textContent = c.companyName;
+            document.querySelector('.company-tagline').innerHTML = c.companyTagline;
+        }
+
+        // Functions
+        function renderCategories() {
+            categoryGrid.innerHTML = '';
+            categories.forEach(category => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.onclick = () => showCategoryDetail(category);
+                
+                card.innerHTML = `
+                    <div class="category-icon">
+                        <span style="font-size: 1.5rem;">${category.icon}</span>
+                    </div>
+                    <div class="category-content">
+                        <h3 class="category-title">${category.title[currentLanguage]}</h3>
+                        <div class="category-explore">
+                            <span>${content[currentLanguage].exploreChoices}</span>
+                            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                `;
+                
+                categoryGrid.appendChild(card);
+            });
+        }
+
+        function showCategoryDetail(category) {
+            currentCategory = category;
+            categoryOverview.classList.add('hidden');
+            categoryDetail.classList.remove('hidden');
+            
+            detailHeaderContent.innerHTML = `
+                <span style="font-size: 1.5rem;">${category.icon}</span>
+                <h2 class="detail-title">${category.title[currentLanguage]}</h2>
+            `;
+            
+            renderChoices();
+        }
+
+        function renderChoices() {
+            choiceGrid.innerHTML = '';
+            currentCategory.choices.forEach((choice, index) => {
+                const card = document.createElement('div');
+                card.className = `choice-card ${selectedChoices[currentCategory.id] === index ? 'selected' : ''}`;
+                card.onclick = () => selectChoice(currentCategory.id, index);
+                
+                const hardshipsList = choice.hardships[currentLanguage].map(hardship => `
+                    <li class="hardship-item">
+                        <div class="hardship-bullet"></div>
+                        <span>${hardship}</span>
+                    </li>
+                `).join('');
+                
+                card.innerHTML = `
+                    <h3 class="choice-title">${choice.option[currentLanguage]}</h3>
+                    <div>
+                        <p class="hardships-label">${content[currentLanguage].hardPartsLabel}</p>
+                        <ul class="hardships-list">
+                            ${hardshipsList}
+                        </ul>
+                    </div>
+                    ${selectedChoices[currentCategory.id] === index ? `
+                        <div class="selected-badge">
+                            <p class="selected-text">${content[currentLanguage].selectedText}</p>
+                        </div>
+                    ` : ''}
+                `;
+                
+                choiceGrid.appendChild(card);
+            });
+        }
+
+        function selectChoice(categoryId, choiceIndex) {
+            selectedChoices[categoryId] = choiceIndex;
+            renderChoices();
+            updateProgressSummary();
+        }
+
+        function updateProgressSummary() {
+            const selectedCount = Object.keys(selectedChoices).length;
+            
+            if (selectedCount > 0) {
+                progressSummary.classList.remove('hidden');
+                progressDescription.textContent = content[currentLanguage].progressDescription(selectedCount, categories.length);
+                
+                progressChoices.innerHTML = '';
+                categories.forEach(category => {
+                    const choice = selectedChoices[category.id];
+                    if (choice !== undefined) {
+                        const choiceElement = document.createElement('div');
+                        choiceElement.className = 'progress-choice';
+                        choiceElement.innerHTML = `
+                            <div class="progress-dot"></div>
+                            <span class="progress-category">${category.title[currentLanguage]}:</span>
+                            <span class="progress-selection">${category.choices[choice].option[currentLanguage]}</span>
+                        `;
+                        progressChoices.appendChild(choiceElement);
+                    }
+                });
+                
+                // Update progress title
+                document.querySelector('.progress-title').textContent = content[currentLanguage].progressTitle;
+            } else {
+                progressSummary.classList.add('hidden');
+            }
+        }
+
+        function showCategoryOverview() {
+            currentCategory = null;
+            categoryDetail.classList.add('hidden');
+            categoryOverview.classList.remove('hidden');
+            updateProgressSummary();
+        }
+
+        // Event Listeners
+        backButton.onclick = showCategoryOverview;
+        continueButton.onclick = showCategoryOverview;
+        languageToggle.onclick = toggleLanguage;
+
+        // Initialize App
+        updateLanguage();
+        renderAll();
+    </script>
+</body>
+</html>
